@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全屏时钟</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      background: #c9ecc0;              /* 更绿的浅绿色背景 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "SF Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+      user-select: none;
+    }
+    #clock {
+      color: #3fa653;                   /* 浅一些的绿色数字，不发黑 */
+      font-size: clamp(4rem, 22vw, 16rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    #hint {
+      position: fixed;
+      bottom: 4vh;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #4caf50;
+      opacity: 0.75;
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="clock">00:00:00</div>
+  <div id="hint">点击页面任意处进入全屏（Esc 退出，双击切换全屏）</div>
+
+  <script>
+    const clock = document.getElementById('clock');
+    const hint = document.getElementById('hint');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function render() {
+      const d = new Date();
+      clock.textContent =
+        pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }
+    render();
+    setInterval(render, 250);
+
+    function enterFullscreen() {
+      if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        const p = el.requestFullscreen && el.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      }
+    }
+
+    function exitFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+
+    function updateHint() {
+      hint.classList.toggle('hidden', !!document.fullscreenElement);
+    }
+
+    document.addEventListener('fullscreenchange', updateHint);
+
+    // 页面加载时先尝试直接进入全屏
+    enterFullscreen();
+
+    // 浏览器安全策略要求全屏需由用户手势触发：首次点击 / 按键 / 触摸即自动进入全屏
+    ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
+      document.addEventListener(evt, enterFullscreen);
+    });
+
+    // 双击在全屏 / 窗口之间切换
+    document.addEventListener('dblclick', () => {
+      if (document.fullscreenElement) exitFullscreen();
+      else enterFullscreen();
+    });
+
+    updateHint();
+  </script>
+</body>
+</html>
